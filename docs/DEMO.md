@@ -9,7 +9,7 @@ npm ci
 npm run dev -- --mode demo --host 127.0.0.1
 ```
 
-Abre `/login` en la URL que imprime Vite, normalmente `http://127.0.0.1:5173/login`. Explora como camarero, abre la mesa 1 y crea una comanda. Desde el selector superior pasa a cocinero e inicia y termina cada plato. Vuelve a camarero, abre «Listos para servir», sirve la comanda y cobra desde «Ver cuenta interna» en la mesa. Como administrador, consulta el historial y las estadísticas. «Reiniciar demo» restablece los datos de la pestaña.
+Abre la URL que imprime Vite, normalmente `http://127.0.0.1:5173/`. La raíz lleva a la pantalla de acceso al iniciar una visita. Explora como camarero, abre la mesa 1 y crea una comanda. Desde el selector superior pasa a cocinero e inicia y termina cada plato. Vuelve a camarero, abre «Listos para servir», sirve la comanda y cobra desde «Ver cuenta interna» en la mesa. Como administrador, consulta el historial y las estadísticas. «Reiniciar demo» restablece los datos de la pestaña.
 
 Para probar la pantalla de inicio de sesión habitual con sus accesos de demostración, quita `VITE_DEMO_ONLY` y usa el lanzador de desarrollo desde la raíz. Revisa las instrucciones de arranque, las bases de prueba y el aprovisionamiento local en la [guía de automatización](../../automation/README.md).
 
@@ -31,7 +31,22 @@ El artefacto con `VITE_DEMO_ONLY=true` elimina el acceso por credenciales y la U
 
 ## Alojamiento futuro
 
-**Coste estimado del portfolio personal de 0 €/mes** con el subdominio gratuito de Vercel Hobby y dentro de sus cuotas. Hobby limita el uso a fines personales y no comerciales. Para el portfolio se conectaría únicamente el repositorio `frontend`, con Node.js 24, instalación `npm ci`, compilación `npm run build:demo` y salida `dist`. El modo `demo` lee `VITE_DEMO_ONLY=true` desde `.env.demo`. Deja `VITE_API_URL` sin configurar. `vercel.json` incluye una reescritura para rutas directas y una política de seguridad que impide conexiones de red desde JavaScript. No se necesitan secretos. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+**Coste estimado de 0 €/mes** con el subdominio `.vercel.app` de Vercel Hobby y dentro de sus cuotas. Hobby se limita a uso personal y no comercial. Si se agota una cuota, puede ser necesario esperar a su renovación. [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+
+Cuando se autorice la publicación y estos cambios estén en `main` de GitHub, abre **Add New → Project** en Vercel Hobby e importa `samuelmeleroWEB/FrontRestaurant`. Usa estos ajustes.
+
+| Ajuste | Valor |
+|---|---|
+| Production Branch | `main` |
+| Root Directory | Raíz del repositorio (`.`) |
+| Framework Preset | Vite |
+| Node.js Version | `24.x` |
+| Install Command | `npm ci` |
+| Build Command | `npm run build:demo` |
+| Output Directory | `dist` |
+| Environment Variables | Ninguna |
+
+`vercel.json` proporciona los comandos, la carpeta de salida, la reescritura SPA y los encabezados. El modo `demo` fuerza el acceso de demostración y excluye las variables `VITE_*` del entorno del cliente. Pulsa **Deploy** y abre el dominio asignado. En una sesión nueva, comprueba los tres accesos desde la raíz. Tras entrar como administrador, abre y recarga `/ventas?vista=estadisticas` y comprueba la carta en `/menu`. [Configuración del proyecto](https://vercel.com/docs/project-configuration/project-settings) · [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite)
 
 Cloudflare Pages Free puede servir el mismo `dist` con su fallback SPA y límites de 500 compilaciones mensuales y 25 MiB por archivo. Para usarlo, traduce los encabezados de `vercel.json` a un archivo `_headers` de la salida estática. [Límites de Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/) · [Entrega de Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/)
 

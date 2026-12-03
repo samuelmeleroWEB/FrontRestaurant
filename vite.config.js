@@ -4,6 +4,17 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
+  if (mode === 'demo') {
+    return {
+      plugins: [react()],
+      envPrefix: [],
+      define: {
+        'import.meta.env.VITE_DEMO_ONLY': JSON.stringify('true'),
+        'import.meta.env.VITE_API_URL': 'undefined',
+      },
+    }
+  }
+
   const envDir = fileURLToPath(new URL('.', import.meta.url))
   const env = loadEnv(mode, envDir, 'VITE_')
   const demoOnly = (process.env.VITE_DEMO_ONLY ?? env.VITE_DEMO_ONLY) === 'true'
