@@ -1,21 +1,21 @@
 .card {
-  background: #ffffff !important;
-  border: 1px solid #e0e0e0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   padding: 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-  transition: transform 0.2s ease;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+.card:not(.skeleton):focus-within {
+  border-color: var(--color-control);
 }
 
 .cardHeader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-bottom: 1.2rem;
 }
 
@@ -23,43 +23,71 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .tableName {
-  color: #1a1a1a !important;
+  color: var(--color-text);
   margin: 0;
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .orderTag {
-  font-size: 0.7rem;
-  font-family: 'Courier New', Courier, monospace;
-  color: #666;
-  background: #f3f4f6;
+  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  color: var(--color-muted);
+  background-color: var(--color-subtle);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-subtle);
   width: fit-content;
   text-transform: uppercase;
 }
 
 .statusBadge {
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 0.75rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--radius-subtle);
+  font-size: 0.8125rem;
   font-weight: 700;
   text-transform: uppercase;
-  cursor: pointer;
-  outline: none;
 }
 
-.pendiente { background: #fff7ed; color: #c2410c !important; border: 1px solid #fdba74; }
-.cocinando { background: #fefce8; color: #a16207 !important; border: 1px solid #fef08a; }
-.listo { background: #f0fdf4; color: #15803d !important; border: 1px solid #bbf7d0; }
-.servido { background: #eff6ff; color: #1d4ed8 !important; border: 1px solid #bfdbfe; }
+.detailButton, .statusAction {
+  min-height: var(--target-size);
+  min-width: 44px;
+  cursor: pointer;
+}
+
+.detailButton {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.statusAction {
+  margin-top: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.pendiente { background-color: var(--color-pending-soft); color: var(--color-pending); }
+.cocinando { background-color: var(--color-warning-soft); color: var(--color-warning); }
+.listo, .cerrado { background-color: var(--color-success-soft); color: var(--color-success); }
+.servido { background-color: var(--color-info-soft); color: var(--color-info); }
+.cancelado { background-color: var(--color-error-soft); color: var(--color-error); }
 
 .timeInfo {
-  color: #666 !important;
+  color: var(--color-muted);
   font-weight: 500;
   margin-bottom: 1rem;
   font-size: 0.85rem;
@@ -67,26 +95,149 @@
 }
 
 .cardFooter {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  gap: 0.5rem;
   align-items: center;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border);
   padding-top: 1rem;
 }
 
+.cardFooter:has(.price) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  box-sizing: border-box;
+  min-height: calc(1rem + 1px + 2.875rem);
+}
+
 .itemsCount { 
-  color: #666666 !important; 
+  color: var(--color-muted);
   font-size: 0.9rem; 
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .price { 
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 800; 
   font-size: 1.15rem; 
-  color: #1a1a1a !important; 
+  line-height: 1.25;
+  justify-self: end;
+  text-align: right;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .updating {
   opacity: 0.6;
+}
+
+.actionSlot {
+  min-height: calc(44px + 0.75rem);
+}
+
+.skeleton {
   pointer-events: none;
 }
+
+.skeleton :is(.detailButton, .orderTag, .statusBadge, .timeInfo, .itemsCount, .price, .tableLabel, .kitchenBody span) {
+  background-color: var(--color-skeleton);
+  animation: var(--skeleton-animation);
+  color: transparent;
+  border-color: transparent;
+  border-radius: var(--radius-control);
+  width: fit-content;
+}
+
+.tableLabel {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.card[data-workspace] { border-inline-start: 3px solid var(--color-border); }
+.card[data-workspace]:focus-within { border-inline-start-color: var(--color-brand); }
+.card[data-workspace] .detailButton { display: inline-flex; align-items: center; gap: var(--space-1); text-decoration: none; }
+.card[data-workspace] .detailButton svg { flex: none; color: var(--color-brand); }
+.card[data-workspace].skeleton .detailButton svg { visibility: hidden; }
+.card[data-workspace] .cardFooter .price { color: var(--color-brand); }
+.card[data-workspace].skeleton .cardFooter .price { color: transparent; }
+
+.kitchenBody {
+  border-top: 1px solid var(--color-border);
+  min-height: 5.5rem;
+  padding-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.kitchenItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.kitchenItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--target-size);
+}
+
+.lineStatus {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.lineAction {
+  min-height: var(--target-size);
+  padding: 0.25rem;
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-control);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lineAction[aria-disabled='true'] {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.lineAction:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.kitchenNotes {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+}
+
+.skeleton .lineAction {
+  background-color: var(--color-skeleton);
+  animation: var(--skeleton-animation);
+  color: transparent;
+  border-color: transparent;
+}
+
+.skeleton .statusAction {
+  background-color: var(--color-skeleton);
+  animation: var(--skeleton-animation);
+  color: transparent;
+  border-color: transparent;
+}
+
+.compact {
+  padding: var(--space-3);
+  box-shadow: none;
+}
+.compact .cardHeader { margin-bottom: var(--space-2); }
+.compact .tableName { font-family: var(--font-display); }
+.compact .timeInfo { margin-bottom: var(--space-2); }
+.compact .cardFooter { padding-top: var(--space-2); }
+.compact .cardFooter:has(.price) { min-height: calc(var(--space-2) + 1px + 2.875rem); }
+.compact .actionSlot { min-height: calc(var(--target-size) + var(--space-2)); }
+.compact .statusAction { margin-top: var(--space-2); }

@@ -1,98 +1,179 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import axios from "../../api/axios";
-import { Search } from "lucide-react"; // Importamos el icono
+import { Pencil, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 import styles from "./MenuPage.module.css";
+import ProductEditor from "./ProductEditor";
+import CatalogFilters from "./CatalogFilters";
+import ProductMedia from "./ProductMedia";
+import { catalogCategories, matchesProduct, productImageUrl } from "./catalog";
+import { useAuth } from "../../context/useAuth";
+import { can, views } from "../../access";
+
+const allCategories = "";
 
 const MenuPage = () => {
+  const { user } = useAuth();
+  const administer = can(user, views.categories.permission);
+  const [editor, setEditor] = useState(null);
+  const [notice, setNotice] = useState("");
+  const newButton = useRef(null);
+  const opener = useRef(null);
+  const searchInput = useRef(null);
   const [products, setProducts] = useState([]);
+  const [currency, setCurrency] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("todos");
-  const [searchTerm, setSearchTerm] = useState(""); // Nuevo estado
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState(allCategories);
+  const [availability, setAvailability] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  function retry() {
+    searchInput.current.focus();
+    setError("");
+    setLoading(true);
+    setAttempt((current) => current + 1);
+  }
+
+  function openEditor(product, button) {
+    opener.current = button;
+    setNotice("");
+    setEditor({ product });
+  }
+
+  function closeEditor() {
+    setEditor(null);
+    requestAnimationFrame(() => {
+      (opener.current?.isConnected ? opener.current : newButton.current)?.focus();
+    });
+  }
+
+  function saved(product) {
+    setProducts((current) => editor.product
+      ? current.map((item) => item._id === product._id ? product : item)
+      : [...current, product]);
+    setFilter(allCategories);
+    setAvailability('');
+    setSearchTerm("");
+    setNotice(editor.product ? "Plato actualizado" : "Plato creado");
+    closeEditor();
+  }
+
+  function removed(product, result) {
+    setProducts((current) => result.archived
+      ? current.map((item) => item._id === product._id ? { ...item, isAvailable: false } : item)
+      : current.filter((item) => item._id !== product._id));
+    setFilter(allCategories);
+    setNotice(result.message);
+    closeEditor();
+  }
 
   useEffect(() => {
+    const request = new AbortController();
     const fetchProducts = async () => {
       try {
-        const res = await axios.get("/products");
-        setProducts(Array.isArray(res.data) ? res.data : []);
+        const options = { signal: request.signal };
+        const [res, operation] = await Promise.all([
+          axios.get("/products", options), axios.get("/restaurant-settings/operation", options),
+        ]);
+        if (request.signal.aborted) return;
+        if (!Array.isArray(res.data)) throw new Error("Respuesta de carta inválida");
+        setProducts(res.data);
+        setCurrency(operation.data.currency);
       } catch (error) {
-        console.error("Error cargando el menú:", error);
+        if (request.signal.aborted) return;
+        setError(error.response?.data?.message || "No se pudo cargar el menú");
       } finally {
-        setLoading(false);
+        if (!request.signal.aborted) setLoading(false);
       }
     };
     fetchProducts();
-  }, []);
+    return () => request.abort();
+  }, [attempt]);
 
-  const categories = ["todos", ...new Set(products.map((p) => 
-    typeof p.category === "object" ? p.category?.name : p.category
-  ).filter(Boolean))];
-
-  // Filtramos primero por categoría y luego por nombre
-  const filteredProducts = products.filter((p) => {
-    const catName = typeof p.category === "object" ? p.category?.name : p.category;
-    const matchesCategory = filter === "todos" || catName === filter;
-    const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  const categories = catalogCategories(products);
+  const filteredProducts = products.filter((product) =>
+    matchesProduct(product, filter, searchTerm) &&
+    (!availability || (product.isAvailable !== false) === (availability === 'available')));
 
   return (
     <div className={styles.container}>
       <Sidebar />
       <main className={styles.mainContent}>
         <header className={styles.header}>
-          <h1 className={styles.title}>Menú del Restaurante</h1>
-          
-          <div className={styles.searchBar}>
-            <Search size={20} className={styles.searchIcon} />
-            <input
-              type="text"
-              placeholder="Buscar plato o bebida..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
-            />
+          <div className={styles.heading}>
+            <h1 className={styles.title}>Menú del Restaurante</h1>
+            {administer && (
+              <div className={styles.actions}>
+                <Link to={views.categories.path}>Gestionar categorías</Link>
+                <button ref={newButton} type="button" disabled={loading || Boolean(error)}
+                  onClick={(event) => openEditor(null, event.currentTarget)}><Plus size={18} aria-hidden="true" /> Nuevo plato</button>
+              </div>
+            )}
           </div>
-
-          <div className={styles.categories}>
-            {categories.map((cat, index) => (
-              <button
-                key={`${cat}-${index}`}
-                className={`${styles.catBtn} ${filter === cat ? styles.active : ""}`}
-                onClick={() => setFilter(cat)}
-              >
-                {typeof cat === "string" ? cat.charAt(0).toUpperCase() + cat.slice(1) : "Sin categoría"}
-              </button>
-            ))}
-          </div>
+          <CatalogFilters categories={categories} category={filter} onCategory={setFilter} search={searchTerm}
+            onSearch={setSearchTerm} inputRef={searchInput} loading={loading} disabled={loading || Boolean(error)}>
+            <select aria-label="Disponibilidad" value={availability}
+              onChange={(event) => setAvailability(event.target.value)}>
+              <option value="">Toda disponibilidad</option>
+              <option value="available">Disponibles</option>
+              <option value="sold-out">Agotados</option>
+            </select>
+          </CatalogFilters>
         </header>
 
+        {notice && <p role="status">{notice}</p>}
         {loading ? (
-          <p className={styles.statusText}>Cargando carta...</p>
+          <div className={styles.menuGrid} role="status" aria-label="Cargando carta">
+            {[0, 1, 2].map((slot) => (
+              <div key={slot} className={`${styles.productCard} ${styles.skeleton}`} aria-hidden="true">
+                <ProductMedia skeleton />
+                <div className={styles.productInfo}>
+                  <span /><span /><span />
+                  <div className={styles.footer}><span /><span /></div>
+                  {administer && <span />}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className={styles.statusText}>
+            <p role="alert">{error}</p>
+            <button type="button" onClick={retry}>Reintentar</button>
+          </div>
         ) : (
           <div className={styles.menuGrid}>
             {filteredProducts.length > 0 ? (
-              filteredProducts.map((product) => (
-                <div
-                  key={product._id}
-                  className={`${styles.productCard} ${!product.isAvailable ? styles.unavailable : ""}`}
-                >
+              filteredProducts.map((product, index) => (
+                <article key={product._id} className={styles.productCard} data-available={product.isAvailable !== false}>
+                  <ProductMedia src={productImageUrl(product)} eager={index === 0} />
                   <div className={styles.productInfo}>
-                    <h3 className={styles.productName}>{product.name}</h3>
+                    <h2 className={styles.productName}>{product.name}</h2>
                     <p className={styles.description}>{product.description}</p>
+                    <p className={styles.allergens}>{product.allergens?.length ? `Alérgenos: ${product.allergens.join(", ")}` : ""}</p>
                     <div className={styles.footer}>
-                      <span className={styles.price}>${product.price?.toFixed(2)}</span>
-                      {!product.isAvailable && <span className={styles.statusBadge}>No disponible</span>}
+                      <span className={styles.price}>{product.price?.toFixed(2)} {currency}</span>
+                      <span className={styles.statusBadge} data-available={product.isAvailable !== false}>
+                        {product.isAvailable === false ? "Agotado" : "Disponible"}
+                      </span>
                     </div>
+                    {administer && (
+                      <button type="button" aria-label={`Editar ${product.name}`} onClick={(event) => openEditor(product, event.currentTarget)}>
+                        <Pencil size={15} aria-hidden="true" /> Editar
+                      </button>
+                    )}
                   </div>
-                </div>
+                </article>
               ))
             ) : (
-              <p className={styles.statusText}>No se encontraron resultados para "{searchTerm}"</p>
+              <p className={`${styles.statusText} empty-state`} role="status">{products.length ? "No hay platos que coincidan con los filtros" : "Todavía no hay platos en la carta"}</p>
             )}
           </div>
         )}
       </main>
+      {editor && <ProductEditor product={editor.product} currency={currency} onClose={closeEditor} onSaved={saved} onRemoved={removed} />}
     </div>
   );
 };

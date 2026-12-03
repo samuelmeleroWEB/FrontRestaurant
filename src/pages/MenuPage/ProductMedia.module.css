@@ -1,0 +1,21 @@
+.media {
+  aspect-ratio: 4 / 3;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--color-subtle), var(--color-border));
+}
+.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.plate {
+  width: min(46%, 8rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-brand);
+  box-shadow: inset 0 0 0 1px var(--color-border), inset 0 0 0 7px var(--color-subtle),
+    0 4px 10px rgb(41 37 36 / 12%);
+}
+.media[data-skeleton] { background: var(--color-skeleton); animation: var(--skeleton-animation); }

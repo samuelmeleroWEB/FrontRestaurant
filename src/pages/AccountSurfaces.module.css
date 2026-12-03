@@ -1,0 +1,21 @@
+.layout { display: flex; min-height: 100dvh; }
+.main { width: 100%; max-width: 90rem; padding: var(--page-gutter); }
+.header { margin-bottom: var(--space-5); }
+.header h1 { margin-bottom: var(--space-2); }
+.header p { color: var(--color-muted); margin: 0; }
+.panel {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+.primary, .danger { color: var(--color-on-brand); border-color: transparent; }
+.primary { background: var(--color-brand); --button-hover: var(--color-brand-hover); }
+.danger { background: var(--color-error); --button-hover: var(--color-brand-hover); }
+:is(.primary, .danger):is(:disabled, [aria-disabled='true']) { opacity: 0.65; }
+.field { display: grid; align-content: start; gap: var(--space-1); min-width: 0; font-weight: 600; }
+.field :is(input, select) { width: 100%; font-weight: 400; }
+.field small { color: var(--color-muted); font-weight: 400; }
+.srOnly { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+@media (max-width: 767px) { .layout { flex-direction: column; } }

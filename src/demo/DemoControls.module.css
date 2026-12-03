@@ -1,0 +1,68 @@
+.bar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0.4rem clamp(0.65rem, 3vw, 2rem);
+  color: #722f37;
+  background: #f7f3eb;
+  border-bottom: 1px solid #d6c7ba;
+  font-size: 0.875rem;
+}
+
+.bar span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.65rem;
+}
+
+.bar small {
+  color: #594744;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.actions :is(button, select) {
+  min-height: 44px;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.35rem;
+  border: 1px solid #d6c7ba;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+
+.actions :is(button, select):focus-visible {
+  outline: 2px solid #722f37;
+  outline-offset: 2px;
+}
+
+.guide {
+  position: relative;
+  z-index: 19;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) clamp(0.65rem, 3vw, 2rem);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.guide p { margin: 0; overflow-wrap: anywhere; }
+.guide strong { margin-inline-end: var(--space-2); }
+
+@media (min-width: 768px) {
+  .bar { height: var(--demo-bar-height); }
+}

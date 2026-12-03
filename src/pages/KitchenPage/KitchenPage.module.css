@@ -1,0 +1,17 @@
+.queue {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.lane {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.lane h2 {
+  margin: 0;
+}
+

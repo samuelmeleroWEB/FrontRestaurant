@@ -1,119 +1,116 @@
-.container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  background-color: #f3f4f6; 
-  position: fixed;
-  top: 0;
-  left: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  margin: 0; /* Aseguramos que no haya margenes externos */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: 100dvh;
+  background: var(--color-canvas);
 }
 
-.card {
-  background: white;
-  padding: 40px;
-  border-radius: 24px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-  width: 90%;
-  max-width: 500px;
-  min-height: 650px; /* Altura fija para que Login y Register midan lo mismo */
-  display: flex;
-  flex-direction: column;
-  justify-content: center; /* Centra el contenido internamente */
-  text-align: center;
-  z-index: 10;
-  box-sizing: border-box;
-}
-.iconContainer {
-  color: #4caf50;
-  margin-bottom: 10px;
-  display: flex;
-  justify-content: center;
+.access {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(1rem, 3.5vw, 4rem);
 }
 
-.title {
-  color: #4b5563;
-  font-size: 1.25rem;
-  margin-bottom: 30px;
-  font-weight: 600;
-}
-
-.formGroup {
-  text-align: left;
-  margin-bottom: 20px;
-}
-
-.label {
+.brand { display: flex; align-items: center; gap: var(--space-3); align-self: start; }
+.brand p { margin: 0; font: 1.55rem/1.05 var(--font-display); color: var(--color-brand); }
+.brand span {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #4b5563;
-  margin-bottom: 8px;
+  margin-top: var(--space-1);
+  font: 650 0.7rem/1.2 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.inputWrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%; /* Asegura que el contenedor del input ocupe todo */
+.formPanel {
+  align-self: center;
+  width: min(100%, 24rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vh, 5rem);
 }
-
-.input {
-  color: black;
-  width: 100%;
-  height: 45px; /* Altura fija para que ambos sean idénticos */
-  padding: 12px 16px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background-color: #f9fafb;
-  outline: none;
-  transition: border-color 0.2s;
-  box-sizing: border-box; /* CRUCIAL: El ancho será igual incluyendo padding */
+.formPanel h1 { margin-bottom: var(--space-2); font-size: clamp(2.35rem, 4vw, 4rem); }
+.intro { color: var(--color-muted); }
+.error {
+  margin: var(--space-3) 0;
+  min-height: 1.4lh;
+  font-size: var(--text-small);
 }
-
-.input:focus {
-  border-color: #4caf50;
+.error:empty { min-height: var(--space-2); margin: 0; }
+.error:not(:empty) {
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 2px solid currentColor;
+  background: var(--color-error-soft);
 }
-
-.eyeIcon {
+.success { color: var(--color-success); }
+.form { display: grid; gap: var(--space-2); }
+.form label { font-size: var(--text-small); font-weight: 650; }
+.form > input { margin-bottom: var(--space-2); }
+.form input { width: 100%; }
+.password { position: relative; }
+.password input { padding-inline-end: calc(var(--target-size) + var(--space-2)); }
+.toggle {
   position: absolute;
-  right: 12px;
-  color: #9ca3af;
-  cursor: pointer;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.toggle:focus-visible { outline-offset: -3px; }
+.submit {
+  --button-hover: var(--color-brand-hover);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.submit:disabled { opacity: 0.75; }
+.demo {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.demo h2 { margin: 0; color: var(--color-brand); font-size: 1.45rem; }
+.demo p { margin: 0; color: var(--color-muted); font-size: var(--text-small); }
+.demoChoices { display: grid; gap: var(--space-2); }
+.demoChoices button { min-height: 44px; text-align: start; color: var(--color-brand); }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-.loginButton {
-  width: 100%;
-  height: 45px; /* Misma altura que los inputs para armonía visual */
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 10px;
-  transition: background-color 0.2s;
+.editorial {
+  position: relative;
+  margin: 0;
+  min-height: 0;
+  background: var(--color-nav);
+}
+.editorial img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 54% 50%; }
+.editorial figcaption {
+  position: absolute;
+  inset-inline-start: clamp(1rem, 3.5vw, 4rem);
+  inset-block-end: clamp(1rem, 3.5vw, 4rem);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-nav-focus);
+  background: var(--color-nav);
+  color: var(--color-nav-text);
+  font: clamp(1.1rem, 2vw, 1.7rem)/1.2 var(--font-display);
 }
 
-.loginButton:hover {
-  background-color: #43a047;
-}
-
-.footerText {
-  margin-top: 25px;
-  font-size: 0.875rem;
-  color: #6b7280;
-}
-
-.signUpLink {
-  color: #4caf50;
-  text-decoration: none;
-  font-weight: 600;
-  cursor: pointer;
+@media (max-width: 767px) {
+  .page { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .access { padding-inline: var(--page-gutter); }
+  .formPanel { padding-block: var(--space-5) var(--space-6); }
+  .editorial { min-height: clamp(10rem, 42vw, 17rem); }
+  .editorial img { object-position: 50% 54%; }
 }

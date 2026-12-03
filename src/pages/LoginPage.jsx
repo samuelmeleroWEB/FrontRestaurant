@@ -1,93 +1,96 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ConciergeBell, Eye, EyeOff } from 'lucide-react';
-import { useAuth } from '../context/AuthContext'; // Importamos el hook
-import axios from '../api/axios';
+import { useRef, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { useAuth } from '../context/useAuth';
+import { demoOnly } from '../api/axios';
+import { demoLanding, demoRoles } from '../demo/fixtures';
 import styles from './LoginPage.module.css';
 
-function LoginPage() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
-    const [error, setError] = useState('');
-    
-    const { login } = useAuth(); // Extraemos la función login del contexto
-    const navigate = useNavigate();
+export default function LoginPage() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const pending = useRef(false);
+  const { user, login, demo, demoIsolated, startDemo, exitDemo, passwordChanged } = useAuth();
+  const navigate = useNavigate();
+  const { state } = useLocation();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError(''); // Limpiamos errores previos antes de intentar
+  if (demo) return <Navigate to={demoLanding(user.role)} replace />;
 
-        try {
-            const res = await axios.post('/auth/login', { email, password });
-            
-            // Pasamos los datos del usuario al contexto global
-            // Esto activará el estado "user" y permitirá el acceso a rutas protegidas
-            login(res.data.user || res.data); 
-            
-            // Ya no es estrictamente necesario el localStorage manual aquí 
-            // si tu AuthContext ya maneja la persistencia o el backend usa cookies.
-            if(res.data.token) localStorage.setItem('token', res.data.token); 
+  function explore(role) {
+    if (pending.current) return;
+    startDemo(role);
+  }
 
-            navigate('/'); 
-        } catch (err) {
-            setError(err.response?.data?.message || 'Credenciales incorrectas');
-        }
-    };
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    const fields = new FormData(event.currentTarget);
+    setSubmitting(true);
+    setError('');
+    try {
+      await login(fields.get('email'), fields.get('password'));
+      navigate(state?.returnTo ?? '/', { replace: true });
+    } catch (failure) {
+      setError(failure.response?.data?.message || 'No se pudo iniciar sesión');
+    } finally {
+      pending.current = false;
+      setSubmitting(false);
+    }
+  }
 
-    return (
-        <div className={styles.container}>
-            <div className={styles.card}>
-                <div className={styles.iconContainer}>
-                    <ConciergeBell size={48} strokeWidth={1.5} />
-                </div>
-                
-                <h2 className={styles.title}>Restaurant Management System</h2>
-
-                {error && <p style={{ color: '#ef4444', fontSize: '0.8rem', marginBottom: '10px', textAlign: 'center' }}>{error}</p>}
-                
-                <form onSubmit={handleSubmit}>
-                    <div className={styles.formGroup}>
-                        <label className={styles.label}>Email</label>
-                        <input 
-                            type="email" 
-                            className={styles.input} 
-                            placeholder="Enter your email" 
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                        />
-                    </div>
-                    
-                    <div className={styles.formGroup}>
-                        <label className={styles.label}>Password</label>
-                        <div className={styles.inputWrapper}>
-                            <input 
-                                type={showPassword ? "text" : "password"}
-                                className={styles.input} 
-                                placeholder="Enter your password" 
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
-                            <span 
-                                className={styles.eyeIcon} 
-                                onClick={() => setShowPassword(!showPassword)}
-                            >
-                                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <button type="submit" className={styles.loginButton}>Log In</button>
-                </form>
-                
-                <p className={styles.footerText}>
-                    Don't have an account? <span className={styles.signUpLink} onClick={() => navigate('/register')}>Sign Up</span>
-                </p>
+  return (
+    <main className={styles.page}>
+      <div className={styles.access}>
+        <header className={styles.brand}>
+          <img src="/brand-mark.svg" width="50" height="50" alt="" />
+          <p>Restaurant<span>Manager</span></p>
+        </header>
+        <div className={styles.formPanel}>
+          <h1>{demoOnly || demoIsolated ? 'Maison Granate' : 'Iniciar sesión'}</h1>
+          {!demoOnly && !demoIsolated && <>
+          <p className={styles.intro}>Accede al espacio de trabajo de tu restaurante.</p>
+          {passwordChanged && <p className={styles.success} role="status">{passwordChanged}</p>}
+          <p className={styles.error} role="alert">{error}</p>
+          <form onSubmit={handleSubmit} className={styles.form} aria-busy={submitting}>
+            <label htmlFor="login-email">Correo electrónico</label>
+            <input id="login-email" name="email" type="email" autoComplete="username" required />
+            <label htmlFor="login-password">Contraseña</label>
+            <div className={styles.password}>
+              <input id="login-password" name="password" type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password" required />
+              <button type="button" className={styles.toggle}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                onClick={() => setShowPassword(current => !current)}>
+                {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+              </button>
             </div>
+            <button type="submit" className={styles.submit} disabled={submitting}>
+              {submitting ? 'Iniciando sesión…' : 'Entrar'}
+              <ArrowRight size={19} aria-hidden="true" />
+            </button>
+          </form>
+          <span className={styles.srOnly} role="status">{submitting ? 'Iniciando sesión…' : ''}</span>
+          </>}
+          <section aria-label="Demostración interactiva" className={styles.demo}>
+            {!demoOnly && !demoIsolated && <h2>Explora Maison Granate</h2>}
+            <p>Gestiona el servicio del bistró con datos ficticios. Elige un perfil para empezar sin registrarte.</p>
+            <div className={styles.demoChoices}>
+              {Object.entries(demoRoles).map(([role, label]) => (
+                <button key={role} type="button" disabled={submitting} onClick={() => explore(role)}>
+                  Explorar como {label.toLocaleLowerCase('es')}
+                </button>
+              ))}
+            </div>
+            {demoIsolated && !demoOnly && <button type="button" onClick={exitDemo}>Volver al inicio de sesión</button>}
+          </section>
         </div>
-    );
+      </div>
+      <figure className={styles.editorial}>
+        <img src="/bistro-interior.webp" alt="" width="1500" height="1000" fetchPriority="high" />
+        <figcaption>Sala, cocina y gestión</figcaption>
+      </figure>
+    </main>
+  );
 }
-
-export default LoginPage;
