@@ -5,6 +5,7 @@ import {
   Tags, UserRound, UsersRound, UtensilsCrossed, X,
 } from 'lucide-react';
 import styles from './Sidebar.module.css';
+import LogoutDialog from './LogoutDialog';
 import { useScrolled } from './useScrolled';
 import { useAuth } from '../../context/useAuth';
 import { useReadyOrders } from '../../context/useReadyOrders';
@@ -37,6 +38,7 @@ export default function Sidebar() {
   const closingSession = useRef(false);
   const menuButton = useRef(null);
   const sidebar = useRef(null);
+  const logoutDialog = useRef(null);
   const menuId = useId();
   const profileId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -66,7 +68,7 @@ export default function Sidebar() {
   }
 
   async function handleLogout() {
-    if (closingSession.current || !window.confirm('¿Estás seguro de que quieres cerrar sesión?')) return;
+    if (closingSession.current) return;
     closingSession.current = true;
     try {
       await logout();
@@ -79,6 +81,7 @@ export default function Sidebar() {
   }
 
   return (
+    <>
     <aside ref={sidebar} className={styles.sidebar} data-expanded={expanded} data-scrolled={scrolled} onKeyDown={event => {
       if (event.key === 'Escape' && expanded && menuButton.current?.getClientRects().length) {
         closeMenu();
@@ -144,10 +147,14 @@ export default function Sidebar() {
             <p className={styles.userRole}>{roleLabels[user?.role] ?? user?.role}</p>
           </div>
         </NavLink>
-        <button type="button" onClick={handleLogout} className={styles.logoutBtn} aria-label="Cerrar sesión">
+        <button type="button" onClick={event => {
+          if (!closingSession.current) logoutDialog.current.open(event.currentTarget);
+        }} className={styles.logoutBtn} aria-label="Cerrar sesión" aria-haspopup="dialog">
           <LogOut size={18} aria-hidden="true" />
         </button>
       </div>
     </aside>
+    <LogoutDialog ref={logoutDialog} demo={demo} onConfirm={handleLogout} />
+    </>
   );
 }
