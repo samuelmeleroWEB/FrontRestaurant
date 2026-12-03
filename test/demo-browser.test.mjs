@@ -124,7 +124,9 @@ test('Maison Granate en Chrome: perfiles, venta, aislamiento, persistencia, rein
   });
   await page.command('Network.enable');
   await page.command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await navigate(page, base, '/login', 'Maison Granate');
+  await page.command('Page.navigate', { url: base + '/' });
+  await heading(page, 'Maison Granate');
+  assert.equal(await page.evaluate(() => location.pathname), '/login');
   assert.equal(await page.evaluate(() => document.title), 'Restaurant Manager');
   const icon = await fetch(base + '/favicon.svg');
   assert.ok(icon.ok && icon.headers.get('content-type').includes('svg'));
@@ -233,7 +235,9 @@ test('Maison Granate en Chrome: perfiles, venta, aislamiento, persistencia, rein
   assert.ok(requests.every(url => url.startsWith(base + '/') && !new URL(url).pathname.startsWith('/api/')),
     'La publicación estática no llama a API ni a dominios externos');
 
-  await selectRole(second, 'cocina');
+  await activate(second, '[data-demo-controls] button', 'Salir', true);
+  await heading(second, 'Maison Granate');
+  await activate(second, 'main button', 'Explorar como cocinero', true);
   await heading(second, 'Cocina');
   await capture(second, '12-cocina-movil');
   await selectRole(second, 'admin');
@@ -241,10 +245,10 @@ test('Maison Granate en Chrome: perfiles, venta, aislamiento, persistencia, rein
   await capture(second, '13-carta-movil');
   await second.close();
 
-  for (const width of widths) {
-    await page.command('Emulation.setDeviceMetricsOverride', {
-      width, height: 900, deviceScaleFactor: 1, mobile: width < 768,
-    });
+  for (const [width, height] of widths.flatMap(width => [
+    [width, Math.max(800, width + 80)], [width, Math.min(900, width - 80)],
+  ])) {
+    await setViewport(page, width, height);
     for (const [path, title] of routes) {
       await navigate(page, base, path, title);
       await overflow(page, width, path);
