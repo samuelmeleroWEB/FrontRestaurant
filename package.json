@@ -8,6 +8,8 @@
     "build": "vite build",
     "build:demo": "vite build --mode demo",
     "lint": "eslint .",
+    "test:e2e": "node --test test/restaurant-flow.test.mjs",
+    "test:demo": "node --test test/demo-session.test.mjs test/demo-browser.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
