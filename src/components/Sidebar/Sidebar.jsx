@@ -1,10 +1,11 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Armchair, BellRing, ChefHat, House, LogOut, Menu, ReceiptText, Settings,
   Tags, UserRound, UsersRound, UtensilsCrossed, X,
 } from 'lucide-react';
 import styles from './Sidebar.module.css';
+import { useScrolled } from './useScrolled';
 import { useAuth } from '../../context/useAuth';
 import { useReadyOrders } from '../../context/useReadyOrders';
 import { can, views } from '../../access';
@@ -35,11 +36,30 @@ export default function Sidebar() {
   const readyCount = ready?.data?.orders.length;
   const closingSession = useRef(false);
   const menuButton = useRef(null);
+  const sidebar = useRef(null);
   const menuId = useId();
   const profileId = useId();
   const [expanded, setExpanded] = useState(false);
+  const scrolled = useScrolled();
   const priority = [views.home, views.tables, views.kitchen,
     can(user, views.sales.permission) ? views.sales : views.menu].map(({ path }) => path);
+
+  useLayoutEffect(() => {
+    if (!demo) return;
+    const bar = document.querySelector('[data-demo-controls]');
+    if (!bar) return;
+    const navigation = sidebar.current;
+    function updateOffset() {
+      navigation.style.setProperty('--navigation-top', `${bar.getBoundingClientRect().height}px`);
+    }
+    const observer = new ResizeObserver(updateOffset);
+    updateOffset();
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      navigation.style.removeProperty('--navigation-top');
+    };
+  }, [demo]);
 
   function closeMenu() {
     setExpanded(false);
@@ -59,7 +79,7 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className={styles.sidebar} data-expanded={expanded} data-demo={demo || undefined} onKeyDown={event => {
+    <aside ref={sidebar} className={styles.sidebar} data-expanded={expanded} data-scrolled={scrolled} onKeyDown={event => {
       if (event.key === 'Escape' && expanded && menuButton.current?.getClientRects().length) {
         closeMenu();
         menuButton.current.focus();

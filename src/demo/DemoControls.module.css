@@ -12,6 +12,14 @@
   background: #f7f3eb;
   border-bottom: 1px solid #d6c7ba;
   font-size: 0.875rem;
+  transition: background-color var(--motion-fast), backdrop-filter var(--motion-fast);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .bar[data-scrolled='true'] {
+    background-color: color-mix(in srgb, var(--color-canvas) 94%, transparent);
+    backdrop-filter: blur(10px);
+  }
 }
 
 .bar span {

@@ -4,6 +4,7 @@ import axios from '../api/axios';
 import { useAuth } from '../context/useAuth';
 import { demoLanding, demoRoles } from './fixtures';
 import DemoTutorial from './DemoTutorial';
+import { useScrolled } from '../components/Sidebar/useScrolled';
 import styles from './DemoControls.module.css';
 
 export default function DemoControls() {
@@ -17,6 +18,7 @@ function Controls({ user, startDemo, exitDemo }) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
   const tutorialButton = useRef(null);
+  const scrolled = useScrolled();
   const revision = useRef(0);
 
   function changeProfile(role, path = demoLanding(role)) {
@@ -47,7 +49,7 @@ function Controls({ user, startDemo, exitDemo }) {
 
   return (
     <>
-    <aside className={styles.bar} aria-label="Modo demostración" data-demo-controls>
+    <aside className={styles.bar} aria-label="Modo demostración" data-demo-controls data-scrolled={scrolled}>
       <span><strong>Maison Granate</strong><small>Demostración · Cobros simulados</small></span>
       <div className={styles.actions}>
         <select aria-label="Perfil de demostración" value={user.role} onChange={(event) => {
